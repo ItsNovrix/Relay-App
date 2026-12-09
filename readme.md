@@ -13,7 +13,8 @@ Do you moderate a subreddit where the team regularly needs to publish official a
 - **Native Link Posting** — Seamlessly publish native link posts with optional body text.
 - **Native Media Posting** — Seamlessly publish native media posts with optional body text.
 - **Post Templates** — Create up to **5 reusable post templates** that can quickly be deployed as needed.
-- **Post Scheduling** — Use post templates to automate up to **5 posts** (text, link, or media) with custom times on a daily, weekly, or monthly interval.
+- **Post Scheduling** — Automate up to **5 posts** (text, link, or media) with custom times on a one-time, daily, weekly, monthly, or yearly schedule.
+- **Dynamic Variables** — Automatically populate dates, times, timezone labels, subreddit name, and subscriber counts in manual posts/comments and scheduled posts.
 - **Automatic Distinguishing** — Clearly identify posts and comments as mod team communications.
 - **Automatic Internal Mod Note** — Shows user who posted/commented via Relay App and links directly to the post/comment.
 - **Audit Trail** — All actions performed using Relay App are logged in the mod log for transparency and a clear audit trail.
@@ -123,27 +124,65 @@ Because Relay App bypasses Reddit's native 2-sticky scheduling cap, you can auto
 
 ### Using the Scheduling System
 
-The scheduling system works in conjunction with the **Post Template system** to automate subreddit posts. Follow these steps to use it:
+The scheduling system works in conjunction with the **Post Template system** to automate subreddit posts. All scheduled post times use **24-hour UTC**. Follow these steps to use the scheduling system:
 
 1. **Create Post Templates** – Set up your post templates in the app settings (select Text, Link, or Media post type and optionally add a Post Flair ID).
 
-2. **Enable Scheduling** – Enable scheduling on the templates you want to schedule and specify their timing (All scheduled posts use UTC time).
+2. **Choose Schedule Frequency** – Use the **Schedule Frequency** dropdown to pick how often the template should post:
+   - **Disabled (Manual Template Only)** – Default; template is only available manually via **Use template**.
+   - **One-Time (Next Scheduled Time)** – Posts once at the next matching day and time, then stops.
+   - **Daily** – Posts every day at the set UTC hour and minute.
+   - **Weekly** – Posts every week on the selected day of the week and UTC time.
+   - **Monthly** – Posts every month on the selected day of the month and UTC time.
+   - **Yearly** – Posts once per year on the selected month, day of the month, and UTC time.
 
-3. **Toggle Scheduling Interval** – Toggle **"Repeat Daily"**, **"Repeat Weekly"**, or **"Repeat Monthly"** based on your preferred scheduling interval (All scheduled posts use UTC time).
+3. **Set Your Schedule Fields** – Fill in only the timing fields used by your chosen frequency (all other date fields are ignored automatically):
 
-> **Note:** If daily, weekly, or monthly repeat is toggled off, posts will only run once and will not run again unless manually re-applied.
+| Schedule Frequency | Hour & Minute (UTC) | Day of the Week | Day of Month (1–31) | Month |
+| :--- | :---: | :---: | :---: | :---: |
+| **Daily** | Required | Ignored | Ignored | Ignored |
+| **Weekly** | Required | Required | Ignored | Ignored |
+| **One-Time** | Required | Required | Ignored | Ignored |
+| **Monthly** | Required | Ignored | Required | Ignored |
+| **Yearly** | Required | Ignored | Required | Required |
 
-4. **Set Schedule** – Set the **day of the week**, **day of the month**, (if using monthly option), **hour**, and **minute** to set your preferred schedule (All scheduled posts use UTC time).
+> **Short-Month & Leap-Year Note:** For **Monthly** schedules, if a month has fewer days than your chosen Day of Month (e.g., Day `31` in February or April), the post publishes on the last day of that month. For **Yearly** schedules set to February `29`–`31`, the date automatically clamps to **February 28** so the post fires every year instead of only on leap years.
 
-5. **Toggle Sticky/Lock** – Optionally, you may choose whether or not to stick, lock, or sticky and lock the scheduled post.
+4. **Select Scheduled Post Actions (Optional)** – Use the **Scheduled Post Actions** multi-select dropdown to choose any combination of:
+   - **Auto-Sticky New Post**
+   - **Auto-Lock New Post**
+   - **Auto-Unsticky Previous Post**
+   - **Auto-Lock Previous Post**
 
-6. **Toggle Auto-Unticky/Lock** – Optionally, you may choose whether or not to unsticky, lock, or unsticky and lock the previously stickied post.
+   > **Note:** If nothing is selected here, posts previously stickied by Relay App will remain in the highlights bar and unlocked as new ones come in.
 
-  > **Note:** If nothing is chosen here, posts previously stickied automatically by Relay App will remain in the highlights bar and unlocked as new ones come in.
+5. **Save Settings** – Save your changes before leaving the Relay App settings page.
 
-7. **Save Settings** – Save your changes before leaving the Relay App settings page.
+6. **Activate Scheduled Posts** – In the Subreddit Moderator Context Menu, select **Apply Scheduled Posts** to apply all enabled schedules.
 
-8. **Activate Scheduled Posts** – In the Subreddit Moderator Context Menu, select **Apply Scheduled Posts** to apply all enabled schedules.
+---
+
+## 🧩 Dynamic Variables
+
+You can use dynamic variables in post **titles** and **bodies** for both manual posts/comments, post templates, and scheduled post templates. Variables are case-insensitive and are replaced automatically at the moment a post/comment is published.
+
+| Variable | Description | Example Output (`America/New_York`) |
+| :--- | :--- | :--- |
+| `{subreddit}` | Current subreddit name (without `r/`) | `NovrixApps` |
+| `{subscribers}` | Current formatted subscriber count | `12,450` |
+| `{date}` | Full formatted date | `November 30, 2026` |
+| `{shortdate}` | Numeric date (`MM/DD/YYYY`) | `11/30/2026` |
+| `{weekday}` | Full day of the week | `Monday` |
+| `{month}` | Full month name | `November` |
+| `{day}` | Day of the month | `30` |
+| `{year}` | 4-digit year | `2026` |
+| `{time}` | 12-hour time | `2:21 PM` |
+| `{time24}` | 24-hour time | `14:21` |
+| `{timezone}` | Short timezone label (auto-adjusts for DST) | `EST` |
+
+**Combining time variables:** Pair `{time}` or `{time24}` with `{timezone}` to format timestamps however your community prefers. For example, `{time} {timezone}` outputs `2:21 PM EST`, and `{time24} {timezone}` outputs `14:21 EST`.
+
+> **Timezone Setting:** Configure **Dynamic Variable Timezone** at the top of Relay App's settings to control which timezone is used for date and time variables (defaults to **UTC**). This setting only formats variable text—scheduled post trigger times still use UTC.
 
 ---
 
@@ -155,6 +194,7 @@ Need to refresh a monthly sticky or re-run an AMA post? Use **Clone** to copy an
 
 1. Open **Relay App → Posts** (or the post’s context in the app) and click **Clone** on the post you want to reuse.
 2. That's it. App has created a new post with the same title, body, and options (sticky, distinguish, etc.). The internal **mod note** and **modmail** include a link back to the original post and a short change summary.
+
 
 ---
 
@@ -208,12 +248,14 @@ Track upcoming features, planned updates, and known issues for all my Devvit app
 
 ## 🚀 Changelog
 
-**Latest Version:** v1.2.4
+**Latest Version:** v1.2.5
 
-* Added post flair selection for manual posting and post templates.
-* Added dynamic variable support for manual posting and post templates.
-* Added fix to upgrade notifier for accidental spaces.
-* Updated app to latest Devvit version (0.15.4).
+* **Restructrued Settings Layout:** Restructured scheduled post settings to consolidate multiple toggle fields into unified dropdowns.
+* **New Dynamic Variables:** Added `{time}` (12-hour format), `{time24}` (24-hour format), and `{timezone}` (short abbreviation, e.g., `EST`, `UTC`).
+* **Schedule Validation:** Added hour and minute validation when applying schedules to prevent invalid time inputs.
+* **One-Time Scheduler Fix:** Updated one-time post scheduling logic to prevent unexpected repeats of one-time posts.
+* **Monthly Scheduler Fix:** Updated monthly post scheduling logic to prevent duplicate job stacking and fix short-month rollovers.
+* **Devvit Version Update:** Updated app to latest Devvit version (0.15.7).
 
 For the full changelog, please visit the Relay App [GitHub](https://github.com/ItsNovrix/Relay-App).
 

@@ -16,11 +16,13 @@ export const handleAppUpgrade = async (c: Context) => {
 
     /* WHAT'S NEW */
     firstMsg += `**What's new (highlights):**\n\n\n`;
-    firstMsg += `- **Post Flair Selection** — Added post flair selection for manual posting and post templates.\n`;
-    firstMsg += `- **Dynamic Variable Support** — Added dynamic variable support for manual posting and post templates.\n`;
-    firstMsg += `- **Post Templates Update** — Added link / media post type functionality.\n`;
+    firstMsg += `- **Restructrued Settings Layout** — Restructured scheduled post settings to consolidate multiple toggle fields into unified dropdowns.\n`;
+    firstMsg += `- **Scheduling System Fixes** — Updated scheduling system logic to address issues with one-time and monthly post scheduling.\n`;
     firstMsg += `- **Post Scheduling Update** — Added daily post scheduling option.\n`;
-    firstMsg += `- **Devvit Version Update** — Relay App has been updated to the latest Devvit release (0.15.4).\n\n`;
+    firstMsg += `- **Post Types Update** — Added link / media post type functionality.\n`;
+    firstMsg += `- **Post Flair Selection** — Added post flair selection for manual posting and post templates.\n`;
+    firstMsg += `- **Dynamic Variable Support** — Added dynamic variable support for manual posting/commenting and post templates.\n`;
+    firstMsg += `- **Devvit Version Update** — Relay App has been updated to the latest Devvit release (0.15.7).\n\n`;
 
     /* REMINDERS */
     firstMsg += `**Good to know / reminders:**\n\n\n`;

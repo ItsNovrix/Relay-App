@@ -1,5 +1,16 @@
 # 🚀 Changelog for Relay App
 
+## v1.2.5
+
+* Restructured scheduled post settings to consolidate multiple toggle fields into unified dropdowns.
+* Added new dynamic variables for `{time}` (12-hour format), `{time24}` (24-hour format), and `{timezone}` (short abbreviation, e.g., `EST`, `UTC`).
+* Added hour and minute validation when applying schedules to prevent invalid time inputs.
+* Updated one-time post scheduling logic to prevent unexpected repeats of one-time posts.
+* Updated monthly post scheduling logic to prevent duplicate job stacking and fix short-month rollovers.
+* Updated app to latest Devvit version (0.15.7).
+
+---
+
 ## v1.2.4
 
 * Added post flair selection for manual posting and post templates.

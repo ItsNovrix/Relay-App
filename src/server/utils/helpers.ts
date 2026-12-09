@@ -23,16 +23,79 @@ export async function isModerator(username: string): Promise<boolean> {
   }
 }
 
-export function getMonthlyCron(monthDay: number, hour: number, minute: number, targetDate: Date = new Date()): string {
+export function getNextMonthlyRunAt(
+  monthDay: number,
+  hour: number,
+  minute: number,
+  now: Date = new Date(),
+  forceNextMonth: boolean = false
+): Date {
+  const safeMonthDay = Math.min(31, Math.max(1, Math.floor(monthDay || 1)));
+  const safeHour = Math.min(23, Math.max(0, Math.floor(hour || 0)));
+  const safeMinute = Math.min(59, Math.max(0, Math.floor(minute || 0)));
+
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth();
+
+  const buildForMonth = (targetMonth: number): Date => {
+    const daysInMonth = new Date(Date.UTC(year, targetMonth + 1, 0)).getUTCDate();
+    const day = Math.min(safeMonthDay, daysInMonth);
+    return new Date(Date.UTC(year, targetMonth, day, safeHour, safeMinute, 0, 0));
+  };
+
+  if (forceNextMonth) {
+    return buildForMonth(month + 1);
+  }
+
+  const candidate = buildForMonth(month);
+  if (candidate.getTime() <= now.getTime()) {
+    return buildForMonth(month + 1);
+  }
+
+  return candidate;
+}
+
+export function getYearlyCron(month: number, monthDay: number, hour: number, minute: number): string {
+  if (month < 1) month = 1;
+  if (month > 12) month = 12;
   if (monthDay < 1) monthDay = 1;
   if (monthDay > 31) monthDay = 31;
 
-  const year = targetDate.getUTCFullYear();
-  const month = targetDate.getUTCMonth();
-  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const daysInMonth = new Date(Date.UTC(2025, month, 0)).getUTCDate();
   const day = Math.min(monthDay, daysInMonth);
 
-  return `${minute} ${hour} ${day} * *`;
+  return `${minute} ${hour} ${day} ${month} *`;
+}
+
+export function getNextOneTimeRunAt(
+  weeklyDay: string | number,
+  hour: number,
+  minute: number,
+  now: Date = new Date()
+): Date {
+  const parsedDay = Number(weeklyDay);
+  const targetDay = Number.isNaN(parsedDay) ? 1 : ((parsedDay % 7) + 7) % 7;
+
+  const candidate = new Date(
+    Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate(),
+      hour,
+      minute,
+      0,
+      0
+    )
+  );
+
+  const daysUntil = (targetDay - now.getUTCDay() + 7) % 7;
+  candidate.setUTCDate(candidate.getUTCDate() + daysUntil);
+
+  if (candidate.getTime() <= now.getTime()) {
+    candidate.setUTCDate(candidate.getUTCDate() + 7);
+  }
+
+  return candidate;
 }
 
 export async function getVariableTimezone(): Promise<string> {
@@ -59,6 +122,11 @@ export function applyDynamicVariables(
   const fmt = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-US", { timeZone: safeTz, ...options }).format(now);
 
+  const tzShort =
+    new Intl.DateTimeFormat("en-US", { timeZone: safeTz, timeZoneName: "short" })
+      .formatToParts(now)
+      .find((part) => part.type === "timeZoneName")?.value ?? safeTz;
+
   const variables: Record<string, string> = {
     subreddit: subreddit.name,
     subscribers:
@@ -71,6 +139,9 @@ export function applyDynamicVariables(
     month: fmt({ month: "long" }),
     day: fmt({ day: "numeric" }),
     year: fmt({ year: "numeric" }),
+    time: fmt({ hour: "numeric", minute: "2-digit", hour12: true }),
+    time24: fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+    timezone: tzShort,
   };
 
   return text.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, key) => {

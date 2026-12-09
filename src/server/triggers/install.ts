@@ -41,6 +41,7 @@ export const handleAppInstall = async (c: Context) => {
     firstMsg += `- **Auto-flair after commenting** — When a **mod replies via Relay App**, the post flair can auto-switch (e.g., *Mods Replied*).\n`;
     firstMsg += `- **Post Templates** — Create up to **5 reusable post templates** that can quickly be deployed as needed. Add them in settings, then select **Use template** when creating a post.\n`;
     firstMsg += `- **Post Scheduling** — Schedule up to **5 posts** (text, link, or media) with custom times on a daily, weekly, or monthly interval.\n`;
+    firstMsg += `- **Dynamic Variables** — Automatically populate dates, times, timezone labels, subreddit name, and subscriber counts in manual posts/comments and scheduled posts.\n`;
     firstMsg += `- **Auto-Unsticky/lock** — Automatically unsticky and/or lock your previous scheduled posts as new ones go live.\n`;
     firstMsg += `- **Clone Post** — Click **Clone** on any previous post to rapidly reuse it.\n`;
     firstMsg += `- **Permanent delete** of posts/comments created via the app (not just remove) — use with care.\n`;

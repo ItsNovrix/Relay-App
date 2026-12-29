@@ -178,3 +178,35 @@ export function extractFlairId(raw: unknown): string {
   const val = ((Array.isArray(raw) ? raw[0] : raw) as string || "").trim();
   return val === "none" ? "" : val;
 }
+
+export interface CommentTemplate {
+  title: string;
+  body: string;
+}
+
+export function parseCommentTemplates(raw: string | undefined): CommentTemplate[] {
+  if (!raw || !raw.trim()) return [];
+
+  const normalized = raw.replace(/\r\n?/g, "\n");
+  const blocks = normalized.split(/^[ \t]*-{4,}[ \t]*$/m);
+  const templates: CommentTemplate[] = [];
+
+  for (const block of blocks) {
+    const trimmed = block.trim();
+    if (!trimmed) continue;
+
+    const lines = trimmed.split("\n");
+    const firstLine = lines[0]?.replace(/\u00A0/g, " ").trim() ?? "";
+    const titleMatch = firstLine.match(/^##\s*title\s*:\s*(.+)$/i);
+    if (!titleMatch) continue;
+
+    const title = titleMatch[1]?.trim() ?? "";
+    const body = lines.slice(1).join("\n").trim();
+
+    if (title && body) {
+      templates.push({ title, body });
+    }
+  }
+
+  return templates;
+}

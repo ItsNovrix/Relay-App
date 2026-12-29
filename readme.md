@@ -116,6 +116,54 @@ Relay App is quick and easy to set up in your subreddit! Follow these steps to g
 
 ---
 
+## Comment Templates
+
+Comment Templates let moderators save reusable, pre-formatted Markdown replies (such as FAQ answers, resource links, or standard mod notices) and submit them quickly from a single searchable dropdown on any post or comment.
+
+### Setup
+
+1. Open the **App Settings** for Relay App in your subreddit.
+  - `https://developers.reddit.com/r/YOUR_SUBREDDIT/apps/relay-app`
+2. Scroll to the **Comment Templates** section, expand it, and locate the **Comment Templates Configuration** text box.
+3. Add your templates using the following format:
+   - Start each template with `##title: Template Name` on its own line.
+   - Write your Markdown reply directly underneath.
+   - Separate multiple templates with `----` (**four** dashes) on its own line. Standard three-dash `---` Markdown horizontal rules remain safe to use inside your comment bodies.
+
+**Example Configuration:**
+
+```markdown
+##title: Welcome & Resources
+Welcome to r/{subreddit}! Before posting, please check out our community wiki and FAQ.
+
+---
+
+*If you have any questions, feel free to send us a Modmail.*
+----
+##title: Megathread Redirect
+Thanks for your post! To keep the feed organized, please share this in our pinned megathread instead.
+----
+##title: Rule Reminder
+Please remember to keep discussions civil and follow our community rules. Updated as of {date}.
+```
+
+### Usage
+
+1. Open the moderator menu (`...` or shield icon) on any **post** or **comment** and select **`[Relay App] - Comment template`**.
+2. Search for and pick your template from the dropdown menu.
+3. Choose any optional actions:
+   * **Pin comment?**: Available automatically when replying to a post (hidden on comment replies, since Reddit only allows pinning top-level comments).
+   * **Lock comment?**: Locks the published comment to prevent replies.
+4. Click **Publish**.
+
+### Notes & Compatibility
+
+* **Permissions:** Requires `posts` or `all` moderator permissions.
+* **Dynamic Variables:** Supports all Relay App variables (`{subreddit}`, `{subscribers}`, `{date}`, `{shortdate}`, `{weekday}`, `{month}`, `{day}`, `{year}`, `{time}`, `{time24}`, `{timezone}`), formatted using your configured **Dynamic Variable Timezone**.
+* **Consistent Mod Behavior:** Comments are automatically distinguished, respect your default `Mod Team 🛡️` user flair toggle and **Auto-Flair Comments** setting, log a Mod Note with the template name and moderator username, and trigger your configured Reply Notifications.
+
+---
+
 ## 📅 Post Scheduling
 
 Relay App features a custom-built scheduling system designed with mod teams in mind to overcome the limitations of Reddit's native post scheduler. Working alongside the post template system, it lets you automate **up to 5** distinct post templates (supporting **Text**, **Link**, and **Media** posts with optional **Post Flair IDs**). Scheduled posts can be stickied, locked, or both, and previously stickied posts can be automatically unstickied, locked, or both.
@@ -195,7 +243,6 @@ Need to refresh a monthly sticky or re-run an AMA post? Use **Clone** to copy an
 1. Open **Relay App → Posts** (or the post’s context in the app) and click **Clone** on the post you want to reuse.
 2. That's it. App has created a new post with the same title, body, and options (sticky, distinguish, etc.). The internal **mod note** and **modmail** include a link back to the original post and a short change summary.
 
-
 ---
 
 ## 🔔 Notifications & Logs
@@ -215,6 +262,17 @@ Need to refresh a monthly sticky or re-run an AMA post? Use **Clone** to copy an
 
 - Manage Relay App options in **Devvit Settings** (templates, auto-flair, Discord webhook, defaults).
 - All content remains subject to your subreddit’s rules and Reddit policies.
+
+---
+
+## Fetch Domains
+
+Relay App requests outbound HTTP fetch access to the following domain:
+
+* **`discord.com`**
+  * **Purpose:** Sends optional webhook notifications to a moderator-configured Discord channel whenever a post is published or edited through Relay App.
+  * **Opt-In:** Disabled by default. Requests are only made if a subreddit moderator enables **Send Relay App Notifications to Discord?** in App Settings and provides a valid `https://discord.com/api/webhooks/` URL.
+  * **Data Transmitted:** Public mod-post details (post title, permalink, and body), the Reddit username of the moderator who published or edited the post, and an optional Discord role ID to ping. No regular subscriber data or private user information is sent.
 
 ---
 
@@ -248,14 +306,12 @@ Track upcoming features, planned updates, and known issues for all my Devvit app
 
 ## 🚀 Changelog
 
-**Latest Version:** v1.2.5
+**Latest Version:** v1.3.0
 
-* **Restructrued Settings Layout:** Restructured scheduled post settings to consolidate multiple toggle fields into unified dropdowns.
-* **New Dynamic Variables:** Added `{time}` (12-hour format), `{time24}` (24-hour format), and `{timezone}` (short abbreviation, e.g., `EST`, `UTC`).
-* **Schedule Validation:** Added hour and minute validation when applying schedules to prevent invalid time inputs.
-* **One-Time Scheduler Fix:** Updated one-time post scheduling logic to prevent unexpected repeats of one-time posts.
-* **Monthly Scheduler Fix:** Updated monthly post scheduling logic to prevent duplicate job stacking and fix short-month rollovers.
-* **Devvit Version Update:** Updated app to latest Devvit version (0.15.7).
+* **Comment Templates:** Added new comment templates feature with searchable dropdown for quick, reusable mod replies.
+* **Comment Templates Configuration:** Added a **Comment Templates** section to Relay App's app settings page to support new comment templates feature.
+* **Discord Webhook Permissions:** Declared `discord.com` in `devvit.json` and documented it in the README so Discord notifications execute reliably.
+* **Devvit Version Update:** Updated app to latest Devvit version (0.15.9).
 
 For the full changelog, please visit the Relay App [GitHub](https://github.com/ItsNovrix/Relay-App).
 

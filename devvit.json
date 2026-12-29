@@ -3,7 +3,11 @@
   "name": "relay-app",
   "permissions": {
     "reddit": true,
-    "redis": true
+    "redis": true,
+    "http": {
+      "enable": true,
+      "domains": ["discord.com"]
+    }
   },
   "server": {
     "dir": "dist/server",
@@ -83,6 +87,13 @@
         "endpoint": "/internal/menu/submit-comment"
       },
       {
+        "label": "[Relay App] - Comment template",
+        "description": "Submit a pre-configured comment template through Relay App.",
+        "location": ["post", "comment"],
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/comment-template"
+      },
+      {
         "label": "[Relay App] - Edit comment",
         "description": "Edit a comment made by Relay App.",
         "location": "comment",
@@ -106,7 +117,8 @@
     "submitCommentReplyForm": "/internal/form/submit-comment",
     "editCommentForm": "/internal/form/edit-comment",
     "selectTemplateForm": "/internal/form/select-template",
-    "submitTemplateForm": "/internal/form/submit-template"
+    "submitTemplateForm": "/internal/form/submit-template",
+    "submitCommentTemplateForm": "/internal/form/submit-comment-template"
   },
   "marketingAssets": {
     "icon": "assets/icon.png"
@@ -858,6 +870,19 @@
               { "label": "Auto-Lock Previous Post", "value": "autoLock" }
             ],
             "defaultValue": []
+          }
+        }
+      },
+      "comment-templates-settings": {
+        "type": "group",
+        "label": "Comment Templates",
+        "helpText": "Configure reusable comment templates for quick mod replies.",
+        "fields": {
+          "commentTemplates": {
+            "type": "paragraph",
+            "label": "Comment Templates Configuration",
+            "helpText": "Start each template with '##title: Template Name' on its own line, write the Markdown body underneath, and separate templates with '----' on its own line. Dynamic variables like {subreddit}, {date}, and {time} are supported.",
+            "defaultValue": ""
           }
         }
       }

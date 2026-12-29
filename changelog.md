@@ -1,5 +1,14 @@
 # 🚀 Changelog for Relay App
 
+## v1.3.0
+
+* Added new comment templates feature with searchable dropdown for quick, reusable mod replies.
+* Added a **Comment Templates** section to Relay App's app settings page to support new comment templates feature.
+* Declared `discord.com` in `devvit.json` and documented it in the README so Discord notifications execute reliably.
+* Updated app to latest Devvit version (0.15.9).
+
+---
+
 ## v1.2.5
 
 * Restructured scheduled post settings to consolidate multiple toggle fields into unified dropdowns.
